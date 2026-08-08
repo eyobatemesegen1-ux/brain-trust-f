@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Brain Trust</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Ethiopic:wght@500;700&family=Noto+Sans+Ethiopic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#101c30;
+    --surface:#17253c;
+    --surface-2:#1e2f4a;
+    --paper:#f4efe1;
+    --paper-line:#e2dac4;
+    --text:#f1ede0;
+    --text-dim:#93a2ba;
+    --ink:#242019;
+    --ink-dim:#6b6355;
+    --gold:#e0a94c;
+    --teal:#3f8c81;
+    --stamp-red:#b8493d;
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Noto Sans Ethiopic', sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding-bottom:96px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .head{
+    padding:28px 20px 22px;
+    background:linear-gradient(180deg, var(--surface-2), var(--bg));
+    border-bottom:1px solid rgba(255,255,255,0.06);
+  }
+  .head-top{display:flex; justify-content:space-between; align-items:flex-start;}
+  .brand{font-family:'Noto Serif Ethiopic', serif; font-weight:700; font-size:26px; letter-spacing:0.2px;}
+  .tagline{color:var(--text-dim); font-size:13px; margin-top:4px;}
+  .lang-toggle{
+    display:flex; border:1px solid rgba(255,255,255,0.15); border-radius:20px; overflow:hidden; flex-shrink:0;
+  }
+  .lang-toggle button{
+    background:none; border:none; color:var(--text-dim); font-size:12px; font-weight:600;
+    padding:6px 12px; cursor:pointer; font-family:inherit;
+  }
+  .lang-toggle button.active{background:var(--gold); color:#2b1c06;}
+
+  .sub-card{
+    margin:16px 20px 0; padding:16px 18px; border-radius:var(--radius);
+    background:var(--surface); border:1px solid rgba(255,255,255,0.06);
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  .sub-card .label{font-size:12px; color:var(--text-dim); margin-bottom:3px;}
+  .sub-card .status{font-size:15px; font-weight:600;}
+  .sub-card .status.inactive{color:#e79f9f;}
+  .cta{
+    background:var(--gold); color:#2b1c06; border:none; padding:10px 18px;
+    border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;
+    white-space:nowrap;
+  }
+
+  .section-label{
+    font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px;
+    margin:24px 20px 10px;
+  }
+
+  .subject{
+    margin:0 20px 12px; border-radius:var(--radius); background:var(--paper); color:var(--ink);
+    overflow:hidden; border:1px solid rgba(0,0,0,0.06);
+  }
+  .subject-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 18px; cursor:pointer;
+  }
+  .subject-name{font-family:'Noto Serif Ethiopic', serif; font-weight:700; font-size:16px;}
+  .subject-meta{font-size:12px; color:var(--ink-dim); margin-top:3px;}
+  .chevron{transition:transform 0.2s ease; color:var(--ink-dim); font-size:14px;}
+  .subject.open .chevron{transform:rotate(180deg);}
+
+  .items{
+    max-height:0; overflow:hidden; transition:max-height 0.25s ease;
+    border-top:1px dashed var(--paper-line);
+  }
+  .subject.open .items{max-height:600px;}
+  .item{
+    display:flex; align-items:center; gap:12px; padding:12px 18px;
+    border-top:1px solid var(--paper-line);
+  }
+  .item:first-child{border-top:none;}
+  .item-icon{
+    width:34px; height:34px; border-radius:9px; background:var(--surface-2);
+    color:var(--gold); display:flex; align-items:center; justify-content:center;
+    font-size:15px; flex-shrink:0;
+  }
+  .item-title{font-size:14px; font-weight:500; flex:1;}
+  .item-sub{font-size:11px; color:var(--ink-dim); margin-top:2px;}
+
+  .stamp{
+    flex-shrink:0; font-size:10px; font-weight:700; letter-spacing:0.5px;
+    padding:5px 9px; border-radius:20px; border:1.5px dashed;
+    transform:rotate(-8deg);
+  }
+  .stamp.free{color:var(--teal); border-color:var(--teal);}
+  .stamp.locked{color:var(--stamp-red); border-color:var(--stamp-red);}
+
+  .bottom-bar{
+    position:fixed; bottom:0; left:0; right:0; padding:14px 20px calc(14px + env(safe-area-inset-bottom));
+    background:var(--surface); border-top:1px solid rgba(255,255,255,0.08);
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  .bottom-bar .plan-text{font-size:12px; color:var(--text-dim);}
+  .bottom-bar .plan-price{font-size:16px; font-weight:700; color:var(--text);}
+  .bottom-bar .cta{padding:12px 22px; font-size:14px;}
+
+  [data-en]{display:none;}
+  body.lang-en [data-am]{display:none;}
+  body.lang-en [data-en]{display:inline;}
+</style>
+</head>
+<body>
+
+<div class="head">
+  <div class="head-top">
+    <div>
+      <div class="brand">Brain Trust</div>
+      <div class="tagline">
+        <span data-am>ለፍሬሽማን ተማሪዎች የፈተና እና ቪዲዮ ማብራሪያ</span>
+        <span data-en>Exam papers &amp; video lessons for freshmen</span>
+      </div>
+    </div>
+    <div class="lang-toggle">
+      <button id="btn-am" class="active" onclick="setLang('am')">አማ</button>
+      <button id="btn-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+
+  <div class="sub-card">
+    <div>
+      <div class="label" data-am>ደንበኝነት</div>
+      <div class="label" data-en>Subscription</div>
+      <div class="status inactive" data-am>ንቁ ደንበኝነት የለም</div>
+      <div class="status inactive" data-en>No active plan</div>
+    </div>
+    <button class="cta" onclick="subscribe()">
+      <span data-am>አባል ሁን</span>
+      <span data-en>Subscribe</span>
+    </button>
+  </div>
+</div>
+
+<div class="section-label">
+  <span data-am>ትምህርቶች</span>
+  <span data-en>Subjects</span>
+</div>
+
+<div id="subjects"></div>
+
+<div class="bottom-bar">
+  <div>
+    <div class="plan-text" data-am>ወርሃዊ ደንበኝነት</div>
+    <div class="plan-text" data-en>Monthly plan</div>
+    <div class="plan-price">200 ETB</div>
+  </div>
+  <button class="cta" onclick="subscribe()">
+    <span data-am>አሁን ይመዝገቡ</span>
+    <span data-en>Join now</span>
+  </button>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+const SUBJECTS = [
+  { name_am:"ፊዚክስ", name_en:"Physics", items:[
+    { title_am:"የ2016 መጨረሻ ፈተና", title_en:"2016 Final Exam", type:"pdf", free:true },
+    { title_am:"የኃይል ጥበቃ ማብራሪያ", title_en:"Conservation of Energy", type:"video", free:false },
+  ]},
+  { name_am:"የፍሬሽማን ሂሳብ", name_en:"Mathematics for Freshman", items:[
+    { title_am:"የ2015 ሚድተርም ፈተና", title_en:"2015 Midterm", type:"pdf", free:false },
+    { title_am:"ዴሪቬቲቭ መሰረታዊ ትምህርት", title_en:"Derivatives Basics", type:"video", free:true },
+  ]},
+  { name_am:"ግሎባል ትሬንድስ", name_en:"Global Trends", items:[
+    { title_am:"የ2016 መጨረሻ ፈተና", title_en:"2016 Final Exam", type:"pdf", free:false },
+    { title_am:"ማጠቃለያ ማብራሪያ", title_en:"Summary Lecture", type:"video", free:true },
+  ]},
+  { name_am:"አንትሮፖሎጂ", name_en:"Anthropology", items:[
+    { title_am:"የላብራቶሪ መመሪያ", title_en:"Study Guide", type:"pdf", free:true },
+    { title_am:"የባህል ትንተና ማብራሪያ", title_en:"Cultural Analysis", type:"video", free:false },
+  ]},
+  { name_am:"ሎጂክ", name_en:"Logic", items:[
+    { title_am:"የ2016 መጨረሻ ፈተና", title_en:"2016 Final Exam", type:"pdf", free:false },
+    { title_am:"የክርክር ህግጋት ማብራሪያ", title_en:"Rules of Argument", type:"video", free:true },
+  ]},
+  { name_am:"ስነ ዜጋና ስነምግባር", name_en:"Civics", items:[
+    { title_am:"የ2015 ሚድተርም ፈተና", title_en:"2015 Midterm", type:"pdf", free:true },
+  ]},
+  { name_am:"ኢመርጂንግ ቴክኖሎጂ", name_en:"Emerging Technologies", items:[
+    { title_am:"የ2016 መጨረሻ ፈተና", title_en:"2016 Final Exam", type:"pdf", free:false },
+    { title_am:"የAI መግቢያ ማብራሪያ", title_en:"Intro to AI", type:"video", free:false },
+  ]},
+  { name_am:"ጂኦግራፊ", name_en:"Geography", items:[
+    { title_am:"የላብራቶሪ መመሪያ", title_en:"Study Guide", type:"pdf", free:true },
+    { title_am:"የካርታ ንባብ ማብራሪያ", title_en:"Map Reading", type:"video", free:false },
+  ]},
+];
+
+const ICONS = { pdf:"&#128196;", video:"&#9654;" };
+
+function render(){
+  const root = document.getElementById('subjects');
+  root.innerHTML = SUBJECTS.map((s, si) => `
+    <div class="subject" id="subj-${si}">
+      <div class="subject-head" onclick="toggle(${si})">
+        <div>
+          <div class="subject-name">${s.name_am}<span data-en style="display:none">${s.name_en}</span></div>
+          <div class="subject-meta">${s.items.length} <span data-am>ፋይሎች</span><span data-en>items</span></div>
+        </div>
+        <div class="chevron">&#9660;</div>
+      </div>
+      <div class="items">
+        ${s.items.map(it => `
+          <div class="item">
+            <div class="item-icon">${ICONS[it.type]}</div>
+            <div style="flex:1">
+              <div class="item-title">${it.title_am}<span data-en style="display:none">${it.title_en}</span></div>
+              <div class="item-sub">${it.type === 'pdf' ? (document.body.classList.contains('lang-en') ? 'PDF' : 'ፒዲኤፍ') : (document.body.classList.contains('lang-en') ? 'Video' : 'ቪዲዮ')}</div>
+            </div>
+            <div class="stamp ${it.free ? 'free' : 'locked'}">
+              ${it.free ? '<span data-am>ነፃ</span><span data-en>FREE</span>' : '<span data-am>የተቆለፈ</span><span data-en>LOCKED</span>'}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+  applyLangVisibility();
+}
+
+function toggle(i){
+  document.getElementById('subj-' + i).classList.toggle('open');
+}
+
+function setLang(lang){
+  document.body.classList.toggle('lang-en', lang === 'en');
+  document.getElementById('btn-am').classList.toggle('active', lang === 'am');
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  render();
+}
+
+function applyLangVisibility(){
+  const isEn = document.body.classList.contains('lang-en');
+  document.querySelectorAll('[data-en]').forEach(el => {
+    if (el.closest('.item-title, .subject-name')) el.style.display = isEn ? 'inline' : 'none';
+  });
+  document.querySelectorAll('[data-am]').forEach(el => {
+    if (el.closest('.item-title, .subject-name')) el.style.display = isEn ? 'none' : 'inline';
+  });
+}
+
+function subscribe(){
+  tg?.HapticFeedback?.impactOccurred('light');
+  tg?.showAlert ? tg.showAlert('የክፍያ ገጽ በቅርቡ ይገናኛል / Payment flow connects here') : alert('Payment flow connects here');
+}
+
+render();
+</script>
+</body>
+</html>
